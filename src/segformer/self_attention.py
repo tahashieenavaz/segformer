@@ -3,32 +3,34 @@ from einops import rearrange
 
 
 class SelfAttention(torch.nn.Module):
-    def __init__(self, dim, heads, reduction_ratio):
+    def __init__(self, dimension: int, heads: int, reduction: int):
         super().__init__()
         self.heads = heads
-        self.scale = (dim // heads) ** -0.5
+        self.scale = (dimension // heads) ** -0.5
 
-        self.to_q = torch.nn.Conv2d(dim, dim, 1, bias=False)
+        self.to_q = torch.nn.Conv2d(dimension, dimension, 1, bias=False)
         self.to_kv = torch.nn.Conv2d(
-            dim, dim * 2, reduction_ratio, stride=reduction_ratio, bias=False
+            dimension,
+            dimension * 2,
+            reduction,
+            stride=reduction,
+            bias=False,
         )
-        self.to_out = torch.nn.Conv2d(dim, dim, 1, bias=False)
+        self.to_out = torch.nn.Conv2d(dimension, dimension, 1, bias=False)
 
-    def forward(self, x):
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
         h, w = x.shape[-2:]
 
         q = self.to_q(x)
-        k, v = self.to_kv(x).chunk(2, dim=1)
+        k, v = self.to_kv(x).chunk(2, dimension=1)
 
-        # Flatten spatial dimensions and split into heads
         q, k, v = [
             rearrange(t, "b (h c) x y -> (b h) (x y) c", h=self.heads)
             for t in (q, k, v)
         ]
 
-        # Native batched matrix multiplication instead of einsum
         attn = (q @ k.transpose(-2, -1)) * self.scale
-        attn = attn.softmax(dim=-1)
+        attn = attn.softmax(dimension=-1)
         out = attn @ v
 
         out = rearrange(out, "(b h) (x y) c -> b (h c) x y", h=self.heads, x=h, y=w)
