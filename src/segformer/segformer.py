@@ -13,7 +13,7 @@ class Segformer(torch.nn.Module):
         num_layers: IterableIntegers = (2, 2, 2, 2, 5),
         channels: int = 3,
         decoder_dimension: int = 256,
-        num_classes=4,
+        num_classes: int = 4,
     ):
         super().__init__()
         self.mit = MixTransformerEncoder(
