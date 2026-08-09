@@ -1,4 +1,5 @@
 import torch
+from segformer.typing import IterableIntegers
 from .transformer_block import TransformerBlock
 
 
@@ -6,11 +7,11 @@ class MixTransformerEncoder(torch.nn.Module):
     def __init__(
         self,
         channels: int,
-        dimensions: list[int],
-        heads: list[int],
-        expansions: list[int],
-        reductions: list[int],
-        num_layers: list[int],
+        dimensions: IterableIntegers,
+        heads: IterableIntegers,
+        expansions: IterableIntegers,
+        reductions: IterableIntegers,
+        num_layers: IterableIntegers,
     ):
         super().__init__()
         num_stages = len(dimensions)
