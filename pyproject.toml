@@ -38,7 +38,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
-dependencies = ["torch"]
+dependencies = ["torch", "einops"]
 
 
 [project.optional-dependencies]
@@ -74,7 +74,7 @@ exclude = [
 
 
 [tool.setuptools.package-data]
-NAME = ["*.md", "*.txt", "*.png"]
+segformer = ["*.md", "*.txt", "*.png"]
 
 
 [tool.setuptools_scm]
