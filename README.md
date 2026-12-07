@@ -18,6 +18,4 @@ pip install segformer
 
 ```py
 from segformer import Segformer
-
-
 ```
