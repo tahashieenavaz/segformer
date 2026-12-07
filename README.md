@@ -12,7 +12,16 @@ A human-readable implementation of SegFormer.
 ```py
 from segformer import Segformer
 
-model = Segformer()
+model = Segformer(
+    dimensions = (32, 64, 160, 256, 512),
+    heads = (1, 2, 5, 8, 16),
+    expansions = (8, 8, 4, 4, 2),
+    reductions = (8, 4, 2, 1, 1),
+    num_layers = (2, 2, 2, 2, 5),
+    channels = 3,
+    decoder_dimension = 256,
+    num_classes = 4,
+)
 
 images = torch.randn(2, 3, 224, 224)
 
