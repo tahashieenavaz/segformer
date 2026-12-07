@@ -22,7 +22,7 @@ class SelfAttention(torch.nn.Module):
         h, w = x.shape[-2:]
 
         q = self.to_q(x)
-        k, v = self.to_kv(x).chunk(2, dimension=1)
+        k, v = self.to_kv(x).chunk(2, dim=1)
 
         q, k, v = [
             rearrange(t, "b (h c) x y -> (b h) (x y) c", h=self.heads)
@@ -30,7 +30,7 @@ class SelfAttention(torch.nn.Module):
         ]
 
         attn = (q @ k.transpose(-2, -1)) * self.scale
-        attn = attn.softmax(dimension=-1)
+        attn = attn.softmax(dim=-1)
         out = attn @ v
 
         out = rearrange(out, "(b h) (x y) c -> b (h c) x y", h=self.heads, x=h, y=w)

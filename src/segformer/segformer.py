@@ -1,4 +1,6 @@
 import torch
+import torch.nn.functional as F
+
 from segformer.typing import IterableIntegers
 from .mix_transformer_encoder import MixTransformerEncoder
 
@@ -16,29 +18,43 @@ class Segformer(torch.nn.Module):
         num_classes: int = 4,
     ):
         super().__init__()
+
         self.mit = MixTransformerEncoder(
             channels, dimensions, heads, expansions, reductions, num_layers
         )
 
         self.to_fused = torch.nn.ModuleList(
-            [
-                torch.nn.Sequential(
-                    torch.nn.Conv2d(dim, decoder_dimension, 1),
-                    torch.nn.Upsample(scale_factor=2**i),
-                )
-                for i, dim in enumerate(dimensions)
-            ]
+            [torch.nn.Conv2d(dim, decoder_dimension, 1) for dim in dimensions]
         )
 
         self.to_segmentation = torch.nn.Sequential(
-            torch.nn.Conv2d(len(dimensions) * decoder_dimension, decoder_dimension, 1),
+            torch.nn.Conv2d(
+                len(dimensions) * decoder_dimension,
+                decoder_dimension,
+                1,
+            ),
             torch.nn.Conv2d(decoder_dimension, num_classes, 1),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         layer_outputs = self.mit(x)
-        fused = [
-            upsample(output) for output, upsample in zip(layer_outputs, self.to_fused)
-        ]
+
+        target_size = layer_outputs[0].shape[2:]
+
+        fused = []
+
+        for output, projection in zip(layer_outputs, self.to_fused):
+            output = projection(output)
+
+            output = F.interpolate(
+                output,
+                size=target_size,
+                mode="bilinear",
+                align_corners=False,
+            )
+
+            fused.append(output)
+
         fused = torch.cat(fused, dim=1)
+
         return self.to_segmentation(fused)
